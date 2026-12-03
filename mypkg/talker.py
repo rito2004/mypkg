@@ -1,19 +1,23 @@
 import rclpy
 from rclpy.node import Node
-from person_msgs.srv import Query   #変更: 作ったQuery型を使う
+from std_msgs.msg import Int16
 
-rclpy.init()
-node = Node("talker")
+class Talker(Node):
+    def __init__(self):
+        super().__init__("talker")
+        self.pub = self.create_publisher(Int16, "countup", 10)
+        self.create_timer(0.5, self.cb)
+        self.n = 0
 
 
-def cb(request, response):          #変更: 依頼が来るたびに呼ばれる
-    if request.name == "坂井莉人":   #変更: 依頼（request）のnameを見る
-        response.age = 22           #変更: 返事（response）のageに年齢を入れる
-    else:
-        response.age = 255          #変更: 知らない人なら255
-    return response                 #変更: 返事を返す
+    def cb(self):
+        msg = Int16()
+        msg.data = self.n
+        self.pub.publish(msg)
+        self.n += 1
 
 
 def main():
-    srv = node.create_service(Query, "query", cb)   #変更: サービスを作成（型、名前、関数）
+    rclpy.init()
+    node = Talker()
     rclpy.spin(node)
